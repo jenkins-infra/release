@@ -10,7 +10,7 @@ spec:
   serviceAccountName: release-ci-jenkins-io-agents
   initContainers:
     - name: restore-maven-cache
-      image: dockerhubmirror.azurecr.io/jenkinsciinfra/jenkins-agent-ubuntu-22.04:2.156.0
+      image: jenkinsciinfra/packaging:9.2.0
       command:
         - /bin/bash
         - -c
@@ -33,7 +33,7 @@ spec:
           mountPath: /home/jenkins/.m2
   containers:
     - name: jnlp
-      image: jenkinsciinfra/packaging:9.1.69
+      image: jenkinsciinfra/packaging:9.2.0
       imagePullPolicy: "IfNotPresent"
       env:
         - name: "HOME"
