@@ -8,6 +8,29 @@ metadata:
     azure.workload.identity/use: "true"
 spec:
   serviceAccountName: release-ci-jenkins-io-agents
+  initContainers:
+    - name: restore-maven-cache
+      image: jenkinsciinfra/packaging:9.2.0
+      command:
+        - /bin/bash
+        - -c
+      args:
+        - |
+          set -euxo pipefail
+
+          export AZCOPY_AUTO_LOGIN_TYPE=WORKLOAD
+          azcopy login --identity
+          fileshare_url=https://cacheeastus2.file.core.windows.net/cache-east-us-2
+          mvn_local_repo=/home/jenkins/.m2/repository
+          mkdir -p "$mvn_local_repo"
+          # Marker file containing the archive name created in https://github.com/jenkins-infra/infra-cronjobs/blob/maven-cacher/create-archive.sh
+          azcopy copy "${fileshare_url}/maven_cache_archive_name" "${mvn_local_repo}"
+          archive_name="$(cat "${mvn_local_repo}/maven_cache_archive_name")"
+          time azcopy copy "${fileshare_url}/${archive_name}" "${mvn_local_repo}"
+          time tar xf "${mvn_local_repo}/${archive_name}" --owner=jenkins --group=jenkins -C "${mvn_local_repo}"
+      volumeMounts:
+        - name: maven-cache
+          mountPath: /home/jenkins/.m2
   containers:
     - name: jnlp
       image: jenkinsciinfra/packaging:9.2.0
@@ -32,6 +55,12 @@ spec:
         privileged: false
         runAsUser: 1000
         runAsGroup: 1000
+      volumeMounts:
+        - name: maven-cache
+          mountPath: /home/jenkins/.m2
+  volumes:
+    - name: maven-cache
+      emptyDir: {}
   restartPolicy: "Never"
   nodeSelector:
     kubernetes.azure.com/agentpool: releacilinux

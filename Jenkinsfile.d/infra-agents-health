@@ -98,6 +98,25 @@ pipeline {
             '''
             // Ensure we get the correct Java and Maven versions
             sh 'mvn -v'
+
+            // Check Maven cache
+            sh '''
+            mvn_local_repo=/home/jenkins/.m2/repository
+            mvn_local_repo_files_count="$(find "${mvn_local_repo}" -type f | wc -l | tr -d ' ')"
+            # Size in megabyte divided by 1024, rounded to the nearest integer
+            mvn_local_repo_size_in_gb="$(du -sm "${mvn_local_repo}" | awk '{printf "%.0f", $1/1024}')"
+            if [ "${mvn_local_repo_size_in_gb}" -gt 1 ] && [ "${mvn_local_repo_files_count}" -gt 10 ]; then
+              echo "INFO: Maven local repo exists and is prepopulated"
+            else
+              set +e
+              echo "ERROR: Maven local repo doesn't exist or is not prepopulated. Debugging informations below:"
+              echo "${mvn_local_repo}"
+              find "${mvn_local_repo}" -type f || true
+              du -sh "${mvn_local_repo}" || true
+              set -e
+              exit 1
+            fi
+            '''
           }
         }
         stage('Test Windows Agent `package-windows`') {
