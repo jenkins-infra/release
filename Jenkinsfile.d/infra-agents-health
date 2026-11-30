@@ -114,6 +114,7 @@ pipeline {
               find "${mvn_local_repo}" -type f || true
               du -sh "${mvn_local_repo}" || true
               set -e
+              exit 1
             fi
             '''
           }
