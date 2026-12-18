@@ -224,39 +224,33 @@ pipeline {
               stages {
                 stage('Windows') {
                   agent {
-                    kubernetes {
-                      yamlFile 'PodTemplates.d/package-windows.yaml'
-                    }
+                    label ('packaging-windows')
                   }
                   stages {
                     stage('Build MSI') {
                       steps {
-                        container('build-dotnet') {
-                          checkout scm
-                          dir (WORKING_DIRECTORY) {
-                            git branch: PACKAGING_GIT_BRANCH, url: PACKAGING_GIT_REPOSITORY
+                        checkout scm
+                        dir (WORKING_DIRECTORY) {
+                          git branch: PACKAGING_GIT_BRANCH, url: PACKAGING_GIT_REPOSITORY
 
-                            unstash 'WAR'
+                          unstash 'WAR'
 
-                            powershell '''
-                              Get-ChildItem env:
-                              $env:WAR=(Resolve-Path .\\jenkins.war).Path
-                              & .\\make.ps1
-                            '''
-                          }
+                          powershell '''
+                            Get-ChildItem env:
+                            $env:WAR=(Resolve-Path .\\jenkins.war).Path
+                            & .\\make.ps1
+                          '''
                         }
                       }
                     }
                     stage('Prepare Signing') {
                       steps {
-                        container('sign-dotnet') {
-                          /***
-                          TODO: migrate to a prebuilt container image or VM to avoid installing on each run
-                          ***/
-                          powershell '''
-                          & .\\utils\\msi-setup-signing.ps1
-                          '''
-                        }
+                        /***
+                        TODO: migrate to a prebuilt container image or VM to avoid installing on each run
+                        ***/
+                        powershell '''
+                        & .\\utils\\msi-setup-signing.ps1
+                        '''
                       }
                     }
                     stage('Sign MSI') {
@@ -267,15 +261,13 @@ pipeline {
                         AZURE_CLIENT_SECRET                     = credentials('lf-msi-sign-azure-client-secret')
                       }
                       steps {
-                        container('sign-dotnet') {
-                          powershell '''
-                          & .\\utils\\msi-sign.ps1
-                          '''
+                        powershell '''
+                        & .\\utils\\msi-sign.ps1
+                        '''
 
-                          // Don't stash the full path
-                          dir('release\\msi\\build\\bin\\Release\\en-US') {
-                            stash includes: '*.msi*' , name: 'MSI'
-                          }
+                        // Don't stash the full path
+                        dir('release\\msi\\build\\bin\\Release\\en-US') {
+                          stash includes: '*.msi*' , name: 'MSI'
                         }
                       }
                     }

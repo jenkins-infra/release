@@ -18,6 +18,7 @@ The release process implies following Git repository:
 * https://github.com/jenkinsci/packaging[jenkinsci/packaging] contains tools and configuration to package Jenkins for OS distribution [Debian, Red Hat, SUSE, MSI, WAR]
 * https://github.com/jenkins-infra/chart[jenkins-infra/chart] contains the Helm chart used to deploy link:https://release.ci.jenkins.io/[release.ci.jenkins.io] on top of Kubernetes.
 * https://github.com/jenkins-infra/azure[jenkins-infra/azure] contains the terraform code used to provision infrastructure needed by the release environment
+* https://github.com/jenkins-infra/kubernetes-management[jenkins-infra/kubernetes-management] contains the jcasc code used to configure the `packaging-windows` agent template used for MSI building and signing, notably its https://github.com/jenkins-infra/packer-images[jenkins-infra/packer-images] release versions
 
 == Settings
 
