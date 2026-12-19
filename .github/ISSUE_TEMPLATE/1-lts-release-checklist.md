@@ -121,7 +121,7 @@ The [documentation](https://github.com/jenkins-infra/release/blob/master/docs/re
 - [ ] Create pull request to update the `jenkins.version` in the most recent release profile in [plugin BOM](https://github.com/jenkinsci/bom) to the newly released version.
   Refer to [first step before the release](https://github.com/jenkinsci/bom/pull/3374) and [second step after the release](https://github.com/jenkinsci/bom/pull/3447) for examples
 
-- [ ] Create a tag matching the LTS release you create in the [docker](https://github.com/jenkinsci/docker/) repository.
+- [ ] Create a tag for the new Docker image revision in the [docker](https://github.com/jenkinsci/docker/) repository, matching the released Jenkins version and revision (e.g. `2.592.1-1`).
 
 - [ ] Check that all agents are available and running properly in https://trusted.ci.jenkins.io/job/acceptance-tests-check-agent-availability
   -  Ask Jenkins infra team to confirm availability if you don't have access to this job
