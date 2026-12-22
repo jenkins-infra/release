@@ -124,7 +124,15 @@ pipeline {
             label 'packaging-windows'
           }
           steps {
-            powershell 'msbuild -version'
+            powershell '''
+            # Try to find msbuild.exe with vswhere - from https://github.com/jenkinsci/packaging/blob/dafce84fd826534e0cc98be668c932dc98e1f38b/msi/build/build.ps1#L71-L83
+            $MSBuildPath = & 'C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe' -products * -latest -requires Microsoft.Component.MSBuild -find MSBuild\\**\\Bin\\MSBuild.exe
+            if(($MSBuildPath -ne '') -and $MSBuildPath.ToLower().EndsWith('msbuild.exe')) {
+                $MSBuildPath = [System.IO.Path]::GetDirectoryName($MSBuildPath)
+            }
+            & $MSBuildPath\\msbuild.exe -version
+            '''
+            
             // Ensure we can get the secondary git repository used for packaging
             dir (WORKING_DIRECTORY) {
               git branch: PACKAGING_GIT_BRANCH, url: PACKAGING_GIT_REPOSITORY
