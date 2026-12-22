@@ -280,11 +280,13 @@ For good measures, check the console log to confirm that the correct release pac
 ⚠️ **Requires write access to the [jenkinsci/docker repository](https://github.com/jenkinsci/docker) ** ⚠️
 💡 **Access to the network containing trusted.ci.jenkins.io could help in case of error but is not mandatory** 💡 
 
-Create a new tag in the [jenkinsci/docker repository](https://github.com/jenkinsci/docker) with the value of the released core version:
-- `git tag --annotate --message="2.VVV.V" 2.VVV.V`
-- `git push upstream 2.VVV.V`
+Create a new tag in the [jenkinsci/docker repository](https://github.com/jenkinsci/docker) using the released Jenkins version and the image revision:
+- `git tag --annotate --message="2.VVV.V-1" 2.VVV.V-1`
+- `git push upstream 2.VVV.V-1`
 
-Publish a release on GitHub associated with the tag pushed.
+The first image revision for a Jenkins Core release is `-1`. Subsequent revisions can be published independently of Jenkins Core releases.
+
+Publish a GitHub release associated with the tag, including the revision in its name.
 
 The [Container image job in trusted.ci.jenkins.io](https://trusted.ci.jenkins.io:1443/job/Containers/job/Core%20Release%20Containers) should detect the tag in the next 15 minutes and automatically publish it to the DockerHub.
 
