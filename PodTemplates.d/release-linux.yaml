@@ -33,7 +33,7 @@ spec:
           mountPath: /home/jenkins/.m2
   containers:
     - name: jnlp
-      image: jenkinsciinfra/packaging:9.2.4
+      image: jenkinsciinfra/packaging:9.2.5
       imagePullPolicy: "IfNotPresent"
       env:
         - name: "HOME"
